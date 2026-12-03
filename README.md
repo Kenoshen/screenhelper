@@ -16,10 +16,23 @@ scripts/build-app.sh   # universal app bundle at build/ScreenHelper.app
 
 ## Install
 
-1. Run `scripts/build-app.sh`.
-2. Copy `build/ScreenHelper.app` to `/Applications`.
-3. Open it. A `display.2` icon appears in the menu bar (no Dock icon). Since the app is ad-hoc signed, the first launch may need right-click → Open.
-4. Choose **Launch at Login** from the menu. macOS may ask you to approve it under System Settings → General → Login Items.
+1. Download `ScreenHelper.zip` from the [latest release](https://github.com/Kenoshen/screenhelper/releases/latest) and unzip it (or build it yourself with `scripts/build-app.sh`).
+2. Move `ScreenHelper.app` to `/Applications`.
+3. The app isn't notarized by Apple, so macOS blocks a downloaded copy on first launch. Clear the download flag once in Terminal:
+   ```sh
+   xattr -dr com.apple.quarantine /Applications/ScreenHelper.app
+   ```
+4. Open it. A `display.2` icon appears in the menu bar (no Dock icon).
+5. Choose **Launch at Login** from the menu. macOS may ask you to approve it under System Settings → General → Login Items.
+
+## Release
+
+Push a version tag and GitHub Actions builds, tests and publishes `ScreenHelper.zip` to a release:
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
 
 ## Use
 
