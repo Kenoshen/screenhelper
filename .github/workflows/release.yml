@@ -47,11 +47,20 @@ jobs:
           echo "$NOTARY_KEY_BASE64" | base64 --decode > "$NOTARY_KEY_PATH"
           VERSION="${GITHUB_REF_NAME#v}" scripts/build-app.sh
 
+      - name: Generate update feed
+        env:
+          SPARKLE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+        run: |
+          export SPARKLE_KEY_FILE="$RUNNER_TEMP/sparkle.key"
+          printf '%s' "$SPARKLE_KEY" > "$SPARKLE_KEY_FILE"
+          scripts/make-appcast.sh "${GITHUB_REF_NAME#v}"
+          rm "$SPARKLE_KEY_FILE"
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" build/ScreenHelper.dmg \
+          gh release create "$GITHUB_REF_NAME" build/ScreenHelper.dmg build/appcast.xml \
             --title "ScreenHelper $GITHUB_REF_NAME" \
             --generate-notes
 

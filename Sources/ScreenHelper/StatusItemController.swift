@@ -1,11 +1,12 @@
 import AppKit
+import Sparkle
 
 final class StatusItemController: NSObject, NSMenuDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let openOverlays: () -> Void
     private let loginItem = NSMenuItem(title: "Launch at Login", action: nil, keyEquivalent: "")
 
-    init(hotKeyAvailable: Bool, openOverlays: @escaping () -> Void) {
+    init(hotKeyAvailable: Bool, updater: SPUStandardUpdaterController, openOverlays: @escaping () -> Void) {
         self.openOverlays = openOverlays
         super.init()
 
@@ -32,6 +33,14 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         loginItem.target = self
         loginItem.state = LoginItem.isEnabled ? .on : .off
         menu.addItem(loginItem)
+
+        // Sparkle validates this item (disabled while a check is in progress).
+        let updates = NSMenuItem(
+            title: "Check for Updates…",
+            action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)),
+            keyEquivalent: "")
+        updates.target = updater
+        menu.addItem(updates)
 
         menu.addItem(.separator())
         let quit = NSMenuItem(title: "Quit ScreenHelper", action: #selector(quit), keyEquivalent: "")

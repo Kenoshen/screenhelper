@@ -21,9 +21,11 @@ scripts/build-app.sh   # universal app bundle at build/ScreenHelper.app
 3. Open it from Applications. A `display.2` icon appears in the menu bar (no Dock icon).
 4. Choose **Launch at Login** from the menu. macOS may ask you to approve it under System Settings → General → Login Items.
 
+ScreenHelper updates itself: it checks for a new release once a day and offers to install it. **Check for Updates…** in the menu checks right away.
+
 ## Release
 
-Push a version tag and GitHub Actions tests, builds, signs with Developer ID, notarizes and publishes `ScreenHelper.dmg` to a release:
+Push a version tag and GitHub Actions tests, builds, signs with Developer ID, notarizes and publishes `ScreenHelper.dmg` to a release, along with the `appcast.xml` feed that installed copies check for updates (via [Sparkle](https://sparkle-project.org), at `releases/latest/download/appcast.xml`):
 
 ```sh
 git tag v1.1.0
@@ -39,6 +41,7 @@ The workflow needs these repository secrets:
 | `NOTARY_KEY_P8_BASE64` | App Store Connect API key (.p8), base64-encoded |
 | `NOTARY_KEY_ID` | That key's ID |
 | `NOTARY_ISSUER_ID` | The App Store Connect issuer ID |
+| `SPARKLE_ED_PRIVATE_KEY` | Sparkle update-signing private key (from `generate_keys -x`); its public half is `SUPublicEDKey` in `Resources/Info.plist` |
 
 Without `SIGN_IDENTITY` set, `scripts/build-app.sh` makes an ad-hoc signed build for local use.
 

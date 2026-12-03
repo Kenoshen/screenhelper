@@ -20,9 +20,13 @@ BIN_DIR="$(swift build "${FLAGS[@]}" --show-bin-path)"
 
 APP="build/ScreenHelper.app"
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks"
 cp "$BIN_DIR/ScreenHelper" "$APP/Contents/MacOS/ScreenHelper"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+
+# Sparkle (auto-updates) is loaded from the bundle's Frameworks folder.
+ditto "$BIN_DIR/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
+install_name_tool -add_rpath @executable_path/../Frameworks "$APP/Contents/MacOS/ScreenHelper"
 
 if [[ -n "${VERSION:-}" ]]; then
     plutil -replace CFBundleShortVersionString -string "$VERSION" "$APP/Contents/Info.plist"
@@ -31,11 +35,20 @@ fi
 
 IDENTITY="${SIGN_IDENTITY:-}"
 if [[ -n "$IDENTITY" ]]; then
-    codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"
+    SIGN=(codesign --force --options runtime --timestamp --sign "$IDENTITY")
 else
-    codesign --force --sign - "$APP"
+    SIGN=(codesign --force --sign -)
 fi
-codesign --verify --strict --verbose=2 "$APP"
+
+# Sign inside out: Sparkle's helpers, then the framework, then the app.
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework/Versions/B"
+"${SIGN[@]}" "$SPARKLE/XPCServices/Installer.xpc"
+"${SIGN[@]}" --preserve-metadata=entitlements "$SPARKLE/XPCServices/Downloader.xpc"
+"${SIGN[@]}" "$SPARKLE/Autoupdate"
+"${SIGN[@]}" "$SPARKLE/Updater.app"
+"${SIGN[@]}" "$APP/Contents/Frameworks/Sparkle.framework"
+"${SIGN[@]}" "$APP"
+codesign --verify --deep --strict --verbose=2 "$APP"
 
 # Disk image: the app plus an Applications shortcut to drag it onto.
 DMG="build/ScreenHelper.dmg"
