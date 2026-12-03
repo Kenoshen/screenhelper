@@ -19,6 +19,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             hotKeyAvailable: hotKey != nil,
             updater: updater,
             openOverlays: { [overlay] in overlay.open() })
+
+        // After launch finishes, so the menu bar icon is already showing.
+        DispatchQueue.main.async { Welcome.showIfFirstLaunch() }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
