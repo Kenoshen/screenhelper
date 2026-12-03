@@ -16,23 +16,31 @@ scripts/build-app.sh   # universal app bundle at build/ScreenHelper.app
 
 ## Install
 
-1. Download `ScreenHelper.zip` from the [latest release](https://github.com/Kenoshen/screenhelper/releases/latest) and unzip it (or build it yourself with `scripts/build-app.sh`).
-2. Move `ScreenHelper.app` to `/Applications`.
-3. The app isn't notarized by Apple, so macOS blocks a downloaded copy on first launch. Clear the download flag once in Terminal:
-   ```sh
-   xattr -dr com.apple.quarantine /Applications/ScreenHelper.app
-   ```
-4. Open it. A `display.2` icon appears in the menu bar (no Dock icon).
-5. Choose **Launch at Login** from the menu. macOS may ask you to approve it under System Settings → General → Login Items.
+1. Download `ScreenHelper.dmg` from the [latest release](https://github.com/Kenoshen/screenhelper/releases/latest) and open it.
+2. Drag `ScreenHelper` onto the `Applications` shortcut.
+3. Open it from Applications. A `display.2` icon appears in the menu bar (no Dock icon).
+4. Choose **Launch at Login** from the menu. macOS may ask you to approve it under System Settings → General → Login Items.
 
 ## Release
 
-Push a version tag and GitHub Actions builds, tests and publishes `ScreenHelper.zip` to a release:
+Push a version tag and GitHub Actions tests, builds, signs with Developer ID, notarizes and publishes `ScreenHelper.dmg` to a release:
 
 ```sh
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.1.0
+git push origin v1.1.0
 ```
+
+The workflow needs these repository secrets:
+
+| Secret | Value |
+|---|---|
+| `DEVELOPER_ID_P12_BASE64` | Developer ID Application certificate + private key exported as .p12, base64-encoded |
+| `DEVELOPER_ID_P12_PASSWORD` | Password for that .p12 |
+| `NOTARY_KEY_P8_BASE64` | App Store Connect API key (.p8), base64-encoded |
+| `NOTARY_KEY_ID` | That key's ID |
+| `NOTARY_ISSUER_ID` | The App Store Connect issuer ID |
+
+Without `SIGN_IDENTITY` set, `scripts/build-app.sh` makes an ad-hoc signed build for local use.
 
 ## Use
 
