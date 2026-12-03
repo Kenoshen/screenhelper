@@ -174,3 +174,15 @@ final class SavedLayoutStoreTests: XCTestCase {
         XCTAssertEqual(SavedLayoutStore.setKey(for: ["b", "a"]), "a|b")
     }
 }
+
+final class SingleInstanceTests: XCTestCase {
+    func testDetectsOtherInstanceButNotSelf() {
+        let me = RunningProcess(pid: 1, executableName: "ScreenHelper")
+        let other = RunningProcess(pid: 2, executableName: "ScreenHelper")
+        let unrelated = RunningProcess(pid: 3, executableName: "Safari")
+        XCTAssertFalse(SingleInstance.anotherInstanceRunning(
+            selfPID: 1, executableName: "ScreenHelper", among: [me, unrelated]))
+        XCTAssertTrue(SingleInstance.anotherInstanceRunning(
+            selfPID: 1, executableName: "ScreenHelper", among: [me, other, unrelated]))
+    }
+}
