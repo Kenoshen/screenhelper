@@ -66,8 +66,9 @@ final class DisplayService {
             let r = CGConfigureDisplayOrigin(config, o.id, Int32(o.x), Int32(o.y))
             if r != .success { return fail(r) }
         }
+        // Complete consumes the config even when it fails, so don't cancel it afterwards.
         let done = CGCompleteDisplayConfiguration(config, .permanently)
-        if done != .success { return fail(done) }
+        if done != .success { return .failure(DisplayError(reason: "\(done.rawValue)")) }
         return .success(())
     }
 

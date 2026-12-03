@@ -24,10 +24,8 @@ final class HotKey {
         let id = EventHotKeyID(signature: OSType(0x5348_4C50), id: 1)  // 'SHLP'
         let registerStatus = RegisterEventHotKey(
             keyCode, modifiers, id, GetApplicationEventTarget(), 0, &hotKeyRef)
-        guard registerStatus == noErr else {
-            if let handlerRef { RemoveEventHandler(handlerRef) }
-            return nil
-        }
+        // On failure deinit still runs (all stored properties are set) and removes the handler.
+        guard registerStatus == noErr else { return nil }
     }
 
     deinit {

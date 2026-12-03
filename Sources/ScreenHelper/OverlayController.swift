@@ -34,7 +34,8 @@ final class OverlayController {
         let model = FixerModel(rawDisplays: service.currentDisplays(), store: store)
         let state = FixerState(model: model)
         state.onApply = { [weak self] in self?.apply() }
-        state.onClose = { [weak self] in self?.close() }
+        // Deferred: a click on ✕ or Close runs inside the hosting view that close() tears down.
+        state.onClose = { [weak self] in DispatchQueue.main.async { self?.close() } }
         self.state = state
 
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
