@@ -16,6 +16,9 @@ jobs:
       - name: Test
         run: swift test
 
+      - name: Install create-dmg
+        run: brew install create-dmg
+
       - name: Import signing certificate
         env:
           P12_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}

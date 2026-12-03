@@ -20,9 +20,10 @@ BIN_DIR="$(swift build "${FLAGS[@]}" --show-bin-path)"
 
 APP="build/ScreenHelper.app"
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/Resources"
 cp "$BIN_DIR/ScreenHelper" "$APP/Contents/MacOS/ScreenHelper"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 # Sparkle (auto-updates) is loaded from the bundle's Frameworks folder.
 ditto "$BIN_DIR/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
@@ -50,14 +51,26 @@ SPARKLE="$APP/Contents/Frameworks/Sparkle.framework/Versions/B"
 "${SIGN[@]}" "$APP"
 codesign --verify --deep --strict --verbose=2 "$APP"
 
-# Disk image: the app plus an Applications shortcut to drag it onto.
+# Disk image: the app and an Applications shortcut on a designed background
+# (Resources/dmg-background.tiff; icon positions match scripts/art/make-dmg-background.swift).
+# create-dmg lays out the Finder window with AppleScript: `brew install create-dmg`.
 DMG="build/ScreenHelper.dmg"
 STAGE="build/dmg"
 rm -rf "$STAGE" "$DMG"
 mkdir -p "$STAGE"
-cp -R "$APP" "$STAGE/"
-ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname ScreenHelper -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+ditto "$APP" "$STAGE/ScreenHelper.app"
+create-dmg \
+    --volname ScreenHelper \
+    --volicon Resources/AppIcon.icns \
+    --background Resources/dmg-background.tiff \
+    --window-pos 200 120 \
+    --window-size 640 400 \
+    --icon-size 128 \
+    --text-size 13 \
+    --icon ScreenHelper.app 170 180 \
+    --hide-extension ScreenHelper.app \
+    --app-drop-link 470 180 \
+    "$DMG" "$STAGE"
 rm -rf "$STAGE"
 
 if [[ -z "$IDENTITY" ]]; then

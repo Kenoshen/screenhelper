@@ -6,13 +6,17 @@ Press **⌃⌥⌘D** from any app. An overlay opens on every connected screen. E
 
 ## Build
 
-Requires macOS 13+ and the Swift toolchain (Xcode or Command Line Tools).
+Requires macOS 13+, the Swift toolchain (Xcode or Command Line Tools) and, for the app bundle, `brew install create-dmg`.
 
 ```sh
 swift build        # debug build
 swift test         # core logic tests
-scripts/build-app.sh   # universal app bundle at build/ScreenHelper.app
+scripts/build-app.sh   # universal app bundle and installer at build/ScreenHelper.app and .dmg
 ```
+
+The app icon and the DMG window background are drawn in code under `scripts/art/`. After changing a drawing, run `scripts/art/build-art.sh` to regenerate `Resources/AppIcon.icns` and `Resources/dmg-background.tiff`.
+
+`build-app.sh` lays out the DMG window by scripting Finder. A tiling window manager such as yabai can resize that window mid-build; exclude Finder from it while building locally.
 
 ## Install
 
